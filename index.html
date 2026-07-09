@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guia Visual de Redes para Automação</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'beige': '#f9f6f0',
+            'sand': '#e8d9c8',
+            'brown': '#a67c52',
+            'brown-dark': '#5e4634',
+            'sage': '#b7c9a8',
+            'sage-dark': '#8fa382',
+            'dark-bg': '#1e1b18',
+            'dark-card': '#2c2824',
+            'dark-border': '#3e3934',
+            'dark-text': '#e0d7cf',
+            'dark-accent': '#c7a17b',
+            'dark-sage': '#7f9a7a',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Animações */
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes scaleIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+    @keyframes subtlePulse { 0% { transform: scale(1); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
+    @keyframes dash { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -100; } }
+    @keyframes nodePulse { 0% { r: 15; } 50% { r: 20; } 100% { r: 15; } }
+    .animate-fade-in-up { animation: fadeInUp 0.5s ease forwards; }
+    .animate-fade-in-down { animation: fadeInDown 0.5s ease forwards; }
+    .animate-scale-in { animation: scaleIn 0.3s ease forwards; }
+    .card-hover { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+    .card-hover:hover { transform: translateY(-6px); box-shadow: 0 20px 30px -10px rgba(94,70,52,0.25); }
+    .dark .card-hover:hover { box-shadow: 0 20px 30px -10px rgba(0,0,0,0.5); }
+    .tab-active { background-color: #b7c9a8; color: #5e4634; box-shadow: 0 4px 12px rgba(94,70,52,0.15); border: 1px solid #b7c9a8; animation: subtlePulse 2s infinite; }
+    .dark .tab-active { background-color: #7f9a7a; color: #1e1b18; border-color: #7f9a7a; }
+    .tab-inactive { background-color: #e8d9c8; color: #5e4634; border: 1px solid #e8d9c8; transition: all 0.3s ease; }
+    .dark .tab-inactive { background-color: #3e3934; color: #e0d7cf; border-color: #3e3934; }
+    .tab-inactive:hover { background-color: #d4c4b0; transform: translateY(-2px); }
+    .dark .tab-inactive:hover { background-color: #4a443e; }
+    .progress-bar { transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+    .quiz-option { transition: all 0.2s ease; cursor: pointer; border: 2px solid #e8d9c8; animation: fadeInUp 0.5s ease backwards; }
+    .quiz-option:nth-child(1) { animation-delay: 0.1s; } .quiz-option:nth-child(2) { animation-delay: 0.2s; } .quiz-option:nth-child(3) { animation-delay: 0.3s; } .quiz-option:nth-child(4) { animation-delay: 0.4s; }
+    .dark .quiz-option { border-color: #3e3934; }
+    .quiz-option:hover { border-color: #b7c9a8; background-color: #f0f7ed; transform: translateX(4px); }
+    .dark .quiz-option:hover { border-color: #7f9a7a; background-color: #2a3327; }
+    .quiz-option.correct { border-color: #10b981 !important; background-color: #d1fae5 !important; animation: scaleIn 0.3s ease; }
+    .dark .quiz-option.correct { background-color: #064e3b !important; }
+    .quiz-option.wrong { border-color: #ef4444 !important; background-color: #fee2e2 !important; animation: scaleIn 0.3s ease; }
+    .dark .quiz-option.wrong { background-color: #7f1d1d !important; }
+    [data-tooltip] { position: relative; cursor: help; border-bottom: 1px dotted currentColor; }
+    [data-tooltip]:after { content: attr(data-tooltip); position: absolute; bottom: 120%; left: 50%; transform: translateX(-50%); background: #5e4634; color: #f9f6f0; padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 100; }
+    [data-tooltip]:hover:after { opacity: 1; transform: translateX(-50%) translateY(-4px); }
+    .svg-node { animation: nodePulse 2s ease-in-out infinite; transform-origin: center; }
+    .svg-line-animated { stroke-dasharray: 8 4; animation: dash 1.5s linear infinite; }
+    .explicacao-panel { animation: fadeInUp 0.5s ease; }
+    #btnTopo { transition: opacity 0.3s, transform 0.3s; }
+    #btnTopo:hover { transform: scale(1.1); }
+    /* Modo Matrix */
+    .matrix-mode { background-color: #000 !important; color: #00ff41 !important; }
+    .matrix-mode .bg-white, .matrix-mode .bg-beige, .matrix-mode .bg-sand, .matrix-mode .bg-dark-card, .matrix-mode .bg-dark-bg { background-color: #000 !important; color: #00ff41 !important; border-color: #00ff41 !important; }
+    .matrix-mode .text-brown-dark, .matrix-mode .text-dark-text, .matrix-mode .text-brown-dark\/80, .matrix-mode .text-dark-text\/80 { color: #00ff41 !important; }
+    .matrix-mode .tab-active { background-color: #00ff41 !important; color: #000 !important; }
+    .matrix-mode .tab-inactive { background-color: #000 !important; color: #00ff41 !important; border-color: #00ff41 !important; }
+    .matrix-mode button { background-color: #000 !important; color: #00ff41 !important; border-color: #00ff41 !important; }
+    .matrix-mode .bg-sage\/20, .matrix-mode .bg-dark-sage\/20 { background-color: rgba(0,255,65,0.1) !important; }
+    .matrix-mode .border-sage { border-color: #00ff41 !important; }
+    .matrix-mode .card-check { background: #00ff41; color: #000; }
+    .matrix-mode .progress-bar { background-color: #00ff41 !important; }
+    .matrix-mode .quiz-option.correct { background-color: #003300 !important; border-color: #00ff41 !important; color: #00ff41 !important; }
+    .matrix-mode .quiz-option.wrong { background-color: #330000 !important; border-color: #ff0041 !important; color: #ff0041 !important; }
+    /* Glossário */
+    .glossary-modal { max-height: 80vh; overflow-y: auto; background: white; border-radius: 1rem; box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+    .dark .glossary-modal { background: #2c2824; color: #e0d7cf; }
+    .matrix-mode .glossary-modal { background: #000 !important; color: #00ff41 !important; border: 2px solid #00ff41 !important; }
+    /* Canvas Matrix Rain */
+    #matrixCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 9998;
+      pointer-events: none;
+      opacity: 0.25;
+    }
+    @media print { header, nav, footer, #btnTopo, .quiz-section, .progress-container, button, #darkToggle, #glossaryBtn { display: none !important; } body { background: white; color: black; } }
+  </style>
+</head>
+<body class="bg-beige dark:bg-dark-bg text-brown-dark dark:text-dark-text font-sans antialiased transition-colors duration-500">
+
+  <!-- Canvas para o efeito Matrix Rain (inicialmente escondido) -->
+  <canvas id="matrixCanvas" style="display:none;"></canvas>
+
+  <header class="bg-gradient-to-r from-sand via-beige to-sand dark:from-dark-card dark:via-dark-bg dark:to-dark-card p-6 md:p-10 shadow-md border-b border-sand dark:border-dark-border animate-fade-in-down">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between">
+      <div>
+        <h1 class="text-3xl md:text-5xl font-extrabold tracking-tight leading-tight text-brown-dark dark:text-dark-accent" id="mainTitle">⚡ Guia Visual de Redes para Automação</h1>
+        <p class="mt-3 text-lg md:text-xl text-brown-dark/80 dark:text-dark-text/80 max-w-3xl" id="mainSubtitle">Entenda os meios de transmissão e as topologias que garantem comunicação confiável no chão de fábrica.</p>
+      </div>
+      <div class="flex items-center gap-2 mt-4 md:mt-0">
+        <select id="langSelect" class="px-3 py-2 bg-white dark:bg-dark-card border border-sand dark:border-dark-border rounded-full text-sm shadow-sm hover:shadow transition">
+          <option value="pt-BR">🇧🇷 Português</option>
+          <option value="en">🇺🇸 English</option>
+        </select>
+        <button id="darkToggle" class="px-4 py-2 bg-white dark:bg-dark-card border border-sand dark:border-dark-border rounded-full text-sm font-medium shadow-sm hover:shadow transition flex items-center gap-2">
+          <span id="darkIcon">🌙</span> <span id="darkLabel">Modo escuro</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="flex justify-center space-x-4 my-8 px-4 flex-wrap gap-y-2" role="tablist">
+    <button id="tabCabos" role="tab" aria-selected="true" class="tab-active px-6 py-3 rounded-full font-semibold text-sm md:text-base transition-all duration-300">🔌 <span id="tab1Label">Cabos Industriais</span></button>
+    <button id="tabTopologias" role="tab" aria-selected="false" class="tab-inactive px-6 py-3 rounded-full font-semibold text-sm md:text-base transition-all duration-300">🕸️ <span id="tab2Label">Topologias</span></button>
+    <button id="tabProtocolos" role="tab" aria-selected="false" class="tab-inactive px-6 py-3 rounded-full font-semibold text-sm md:text-base transition-all duration-300">📡 <span id="tab3Label">Protocolos</span></button>
+  </nav>
+
+  <div class="progress-container max-w-6xl mx-auto px-4 mb-6">
+    <div class="w-full bg-sand dark:bg-dark-border rounded-full h-2 overflow-hidden shadow-inner"><div id="progressBar" class="progress-bar bg-sage dark:bg-dark-sage h-full rounded-full" style="width:0%"></div></div>
+    <p id="progressLabel" class="text-xs text-center mt-1 text-brown-dark/60 dark:text-dark-text/60">Explore os conteúdos</p>
+  </div>
+
+  <main class="max-w-6xl mx-auto px-4 pb-16">
+    <!-- SEÇÃO CABOS -->
+    <section id="sectionCabos" class="space-y-8">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <article data-cabo="par-trancado" class="relative card-hover bg-white dark:bg-dark-card rounded-2xl p-6 shadow-md cursor-pointer border border-sand dark:border-dark-border hover:border-sage dark:hover:border-dark-sage animate-scale-in" tabindex="0"><div class="card-check" id="check-par-trancado">✓</div><div class="text-4xl mb-3">🔌</div><h3 class="text-xl font-bold text-brown-dark dark:text-dark-accent" id="cabo1Titulo">Par Trançado</h3><p class="text-brown-dark/70 dark:text-dark-text/70 text-sm mt-1" id="cabo1Desc">Cobre • RJ45 industrial • Até 100 m</p><span class="inline-block mt-4 text-sage-dark dark:text-dark-sage text-sm font-medium" id="cabo1Cta">Clique para detalhes →</span></article>
+        <article data-cabo="fibra-optica" class="relative card-hover bg-white dark:bg-dark-card rounded-2xl p-6 shadow-md cursor-pointer border border-sand dark:border-dark-border hover:border-sage dark:hover:border-dark-sage animate-scale-in" style="animation-delay:0.1s" tabindex="0"><div class="card-check" id="check-fibra-optica">✓</div><div class="text-4xl mb-3">🔦</div><h3 class="text-xl font-bold text-brown-dark dark:text-dark-accent" id="cabo2Titulo">Fibra Óptica</h3><p class="text-brown-dark/70 dark:text-dark-text/70 text-sm mt-1" id="cabo2Desc">Vidro/Plástico • Imune a EMI • Longas distâncias</p><span class="inline-block mt-4 text-sage-dark dark:text-dark-sage text-sm font-medium" id="cabo2Cta">Clique para detalhes →</span></article>
+        <article data-cabo="wireless" class="relative card-hover bg-white dark:bg-dark-card rounded-2xl p-6 shadow-md cursor-pointer border border-sand dark:border-dark-border hover:border-sage dark:hover:border-dark-sage animate-scale-in" style="animation-delay:0.2s" tabindex="0"><div class="card-check" id="check-wireless">✓</div><div class="text-4xl mb-3">📡</div><h3 class="text-xl font-bold text-brown-dark dark:text-dark-accent" id="cabo3Titulo">Wireless</h3><p class="text-brown-dark/70 dark:text-dark-text/70 text-sm mt-1" id="cabo3Desc">Rádio • Wi‑Fi 6 / 5G privado • Mobilidade</p><span class="inline-block mt-4 text-sage-dark dark:text-dark-sage text-sm font-medium" id="cabo3Cta">Clique para detalhes →</span></article>
+      </div>
+      <div id="explicacaoCabo" class="hidden explicacao-panel bg-white dark:bg-dark-card rounded-2xl p-6 md:p-8 shadow-lg border-l-4 border-sage dark:border-dark-sage relative">
+        <div class="absolute top-4 right-4 flex items-center gap-2">
+          <select id="vozCaboSelect" class="text-xs bg-white dark:bg-dark-card border border-sand dark:border-dark-border rounded-full px-2 py-1 focus:outline-none"><option value="">Voz padrão</option></select>
+          <button id="ouvirCaboBtn" class="text-sm bg-sage/30 dark:bg-dark-sage/30 px-3 py-1 rounded-full hover:bg-sage/50 transition hover:scale-105">🔊 Ouvir</button>
+        </div>
+        <div id="conteudoExplicacaoCabo" class="prose prose-brown dark:text-dark-text max-w-none"></div>
+      </div>
+      <div class="comparacao-section bg-white dark:bg-dark-card rounded-2xl p-6 shadow-md border border-sand dark:border-dark-border animate-fade-in-up">
+        <h3 class="text-xl font-bold text-brown-dark dark:text-dark-accent mb-4" id="tabelaTitulo">📊 Comparação rápida dos meios de transmissão</h3>
+        <div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-sand/50 dark:bg-dark-border/50"><tr><th id="tblCarac">Característica</th><th id="tblPar">Par Trançado</th><th id="tblFibra">Fibra Óptica</th><th id="tblWireless">Wireless</th></tr></thead><tbody id="tabelaBody"></tbody></table></div>
+      </div>
+      <div class="quiz-section bg-white dark:bg-dark-card rounded-2xl p-6 shadow-md border border-sand dark:border-dark-border animate-fade-in-up">
+        <h3 class="text-xl font-bold text-brown-dark dark:text-dark-accent mb-4" id="quizCabosTitulo">🧠 Teste seus conhecimentos — Cabos</h3>
+        <div id="quizCabosContainer" class="space-y-6"></div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO TOPOLOGIAS -->
+    <section id="sectionTopologias" class="hidden space-y-8">
+      <div class="flex flex-wrap justify-center gap-4">
+        <button id="btnEstrela" class="px-8 py-4 bg-brown dark:bg-dark-accent text-white font-bold rounded-xl shadow-md hover:bg-brown-dark dark:hover:bg-brown transition-all duration-300 text-lg animate-scale-in">⭐ <span id="btnEstrelaLabel">Layout em Estrela</span></button>
+        <button id="btnBarramento" class="px-8 py-4 bg-white dark:bg-dark-card border-2 border-brown dark:border-dark-accent text-brown dark:text-dark-accent font-bold rounded-xl shadow-md hover:bg-sand dark:hover:bg-dark-border transition-all duration-300 text-lg animate-scale-in" style="animation-delay:0.1s">➖ <span id="btnBarramentoLabel">Layout em Barramento</span></button>
+      </div>
+      <div id="detalhesTopologia" class="hidden explicacao-panel bg-white dark:bg-dark-card rounded-2xl p-6 md:p-8 shadow-lg border-l-4 border-sage dark:border-dark-sage relative">
+        <div class="absolute top-4 right-4 flex items-center gap-2">
+          <select id="vozTopoSelect" class="text-xs bg-white dark:bg-dark-card border border-sand dark:border-dark-border rounded-full px-2 py-1 focus:outline-none"><option value="">Voz padrão</option></select>
+          <button id="ouvirTopoBtn" class="text-sm bg-sage/30 dark:bg-dark-sage/30 px-3 py-1 rounded-full hover:bg-sage/50 transition hover:scale-105">🔊 Ouvir</button>
+        </div>
+        <div id="conteudoTopologia" class="prose prose-brown dark:text-dark-text max-w-none"></div>
+        <div id="svgContainer" class="mt-6 flex justify-center"></div>
+      </div>
+      <div class="quiz-section bg-white dark:bg-dark-card rounded-2xl p-6 shadow-md border border-sand dark:border-dark-border animate-fade-in-up">
+        <h3 class="text-xl font-bold text-brown-dark dark:text-dark-accent mb-4" id="quizTopoTitulo">🧠 Teste seus conhecimentos — Topologias</h3>
+        <div id="quizTopologiasContainer" class="space-y-6"></div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO PROTOCOLOS -->
+    <section id="sectionProtocolos" class="hidden space-y-8">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <article data-protocolo="profinet" class="relative card-hover bg-white dark:bg-dark-card rounded-2xl p-6 shadow-md cursor-pointer border border-sand dark:border-dark-border hover:border-sage dark:hover:border-dark-sage animate-scale-in" tabindex="0"><div class="card-check" id="check-profinet">✓</div><div class="text-4xl mb-3">🏭</div><h3 class="text-xl font-bold text-brown-dark dark:text-dark-accent">PROFINET</h3><p class="text-brown-dark/70 dark:text-dark-text/70 text-sm mt-1" id="proto1Desc">Ethernet industrial • Tempo real</p><span class="inline-block mt-4 text-sage-dark dark:text-dark-sage text-sm font-medium" id="proto1Cta">Clique para detalhes →</span></article>
+        <article data-protocolo="ethernet-ip" class="relative card-hover bg-white dark:bg-dark-card rounded-2xl p-6 shadow-md cursor-pointer border border-sand dark:border-dark-border hover:border-sage dark:hover:border-dark-sage animate-scale-in" style="animation-delay:0.1s" tabindex="0"><div class="card-check" id="check-ethernet-ip">✓</div><div class="text-4xl mb-3">🌐</div><h3 class="text-xl font-bold text-brown-dark dark:text-dark-accent">EtherNet/IP</h3><p class="text-brown-dark/70 dark:text-dark-text/70 text-sm mt-1" id="proto2Desc">CIP sobre TCP/IP • Ampla adoção</p><span class="inline-block mt-4 text-sage-dark dark:text-dark-sage text-sm font-medium" id="proto2Cta">Clique para detalhes →</span></article>
+        <article data-protocolo="modbus-tcp" class="relative card-hover bg-white dark:bg-dark-card rounded-2xl p-6 shadow-md cursor-pointer border border-sand dark:border-dark-border hover:border-sage dark:hover:border-dark-sage animate-scale-in" style="animation-delay:0.2s" tabindex="0"><div class="card-check" id="check-modbus-tcp">✓</div><div class="text-4xl mb-3">📜</div><h3 class="text-xl font-bold text-brown-dark dark:text-dark-accent">Modbus TCP</h3><p class="text-brown-dark/70 dark:text-dark-text/70 text-sm mt-1" id="proto3Desc">Simples • Legado • Aberto</p><span class="inline-block mt-4 text-sage-dark dark:text-dark-sage text-sm font-medium" id="proto3Cta">Clique para detalhes →</span></article>
+      </div>
+      <div id="explicacaoProtocolo" class="hidden explicacao-panel bg-white dark:bg-dark-card rounded-2xl p-6 md:p-8 shadow-lg border-l-4 border-sage dark:border-dark-sage relative">
+        <div class="absolute top-4 right-4 flex items-center gap-2">
+          <select id="vozProtoSelect" class="text-xs bg-white dark:bg-dark-card border border-sand dark:border-dark-border rounded-full px-2 py-1 focus:outline-none"><option value="">Voz padrão</option></select>
+          <button id="ouvirProtoBtn" class="text-sm bg-sage/30 dark:bg-dark-sage/30 px-3 py-1 rounded-full hover:bg-sage/50 transition hover:scale-105">🔊 Ouvir</button>
+        </div>
+        <div id="conteudoExplicacaoProtocolo" class="prose prose-brown dark:text-dark-text max-w-none"></div>
+      </div>
+      <div class="quiz-section bg-white dark:bg-dark-card rounded-2xl p-6 shadow-md border border-sand dark:border-dark-border animate-fade-in-up">
+        <h3 class="text-xl font-bold text-brown-dark dark:text-dark-accent mb-4" id="quizProtoTitulo">🧠 Teste seus conhecimentos — Protocolos</h3>
+        <div id="quizProtocolosContainer" class="space-y-6"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="text-center text-brown-dark/50 dark:text-dark-text/50 text-sm py-6 border-t border-sand dark:border-dark-border" id="footerText">Guia Visual de Redes para Automação • Conteúdo técnico educacional • Projeto open-source</footer>
+
+  <button id="btnTopo" class="fixed bottom-6 right-6 bg-brown dark:bg-dark-accent text-white p-3 rounded-full shadow-lg opacity-0 pointer-events-none transition-all hover:bg-brown-dark dark:hover:bg-brown z-50" aria-label="Voltar ao topo"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg></button>
+
+  <button id="glossaryBtn" class="fixed bottom-6 left-6 bg-brown dark:bg-dark-accent text-white p-3 rounded-full shadow-lg transition-all hover:bg-brown-dark dark:hover:bg-brown z-50" aria-label="Glossário" title="Glossário Técnico">📖</button>
+
+  <div id="glossaryModal" class="fixed inset-0 flex items-center justify-center bg-black/50 z-50 hidden p-4">
+    <div class="glossary-modal w-full max-w-lg p-6 relative">
+      <button id="closeGlossary" class="absolute top-3 right-3 text-2xl hover:scale-110 transition">&times;</button>
+      <h2 class="text-2xl font-bold mb-4" id="glossaryTitle">📖 Glossário Técnico</h2>
+      <div id="glossaryContent" class="space-y-3 text-sm"></div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const i18n = {
+        'pt-BR': {
+          mainTitle: '⚡ Guia Visual de Redes para Automação',
+          mainSubtitle: 'Entenda os meios de transmissão e as topologias que garantem comunicação confiável no chão de fábrica.',
+          tab1: 'Cabos Industriais', tab2: 'Topologias', tab3: 'Protocolos',
+          progressExplore: 'Explore os conteúdos', progressCabos: 'X de 3 cabos explorados', progressTopo: 'Topologia estudada ✓', progressTopoEmpty: 'Selecione uma topologia', progressProto: 'X de 3 protocolos explorados',
+          cabo1Titulo: 'Par Trançado', cabo1Desc: 'Cobre • RJ45 industrial • Até 100 m', cabo1Cta: 'Clique para detalhes →',
+          cabo2Titulo: 'Fibra Óptica', cabo2Desc: 'Vidro/Plástico • Imune a EMI • Longas distâncias', cabo2Cta: 'Clique para detalhes →',
+          cabo3Titulo: 'Wireless', cabo3Desc: 'Rádio • Wi‑Fi 6 / 5G privado • Mobilidade', cabo3Cta: 'Clique para detalhes →',
+          tabelaTitulo: '📊 Comparação rápida dos meios de transmissão',
+          tblCarac: 'Característica', tblPar: 'Par Trançado', tblFibra: 'Fibra Óptica', tblWireless: 'Wireless',
+          tblCusto: 'Custo relativo', tblDist: 'Distância máxima', tblEMI: 'Imunidade a EMI', tblTaxa: 'Taxa de dados típica', tblMob: 'Mobilidade',
+          quizCabosTitulo: '🧠 Teste seus conhecimentos — Cabos', quizTopoTitulo: '🧠 Teste seus conhecimentos — Topologias', quizProtoTitulo: '🧠 Teste seus conhecimentos — Protocolos',
+          footerText: 'Guia Visual de Redes para Automação • Conteúdo técnico educacional • Projeto open-source',
+          darkLabel: 'Modo escuro', darkLabelLight: 'Modo claro',
+          btnEstrela: 'Layout em Estrela', btnBarramento: 'Layout em Barramento',
+          vozDefault: 'Voz padrão',
+          proto1Desc: 'Ethernet industrial • Tempo real', proto1Cta: 'Clique para detalhes →',
+          proto2Desc: 'CIP sobre TCP/IP • Ampla adoção', proto2Cta: 'Clique para detalhes →',
+          proto3Desc: 'Simples • Legado • Aberto', proto3Cta: 'Clique para detalhes →',
+          correto: '✅ Correto!', incorreto: '❌ Incorreto.',
+          glossaryTitle: '📖 Glossário Técnico'
+        },
+        'en': {
+          mainTitle: '⚡ Visual Guide to Industrial Networks',
+          mainSubtitle: 'Understand the transmission media and topologies that ensure reliable communication on the factory floor.',
+          tab1: 'Industrial Cables', tab2: 'Topologies', tab3: 'Protocols',
+          progressExplore: 'Explore the content', progressCabos: 'X of 3 cables explored', progressTopo: 'Topology studied ✓', progressTopoEmpty: 'Select a topology', progressProto: 'X of 3 protocols explored',
+          cabo1Titulo: 'Twisted Pair', cabo1Desc: 'Copper • Industrial RJ45 • Up to 100 m', cabo1Cta: 'Click for details →',
+          cabo2Titulo: 'Fiber Optics', cabo2Desc: 'Glass/Plastic • Immune to EMI • Long distances', cabo2Cta: 'Click for details →',
+          cabo3Titulo: 'Wireless', cabo3Desc: 'Radio • Wi‑Fi 6 / Private 5G • Mobility', cabo3Cta: 'Click for details →',
+          tabelaTitulo: '📊 Quick comparison of transmission media',
+          tblCarac: 'Feature', tblPar: 'Twisted Pair', tblFibra: 'Fiber Optics', tblWireless: 'Wireless',
+          tblCusto: 'Relative cost', tblDist: 'Max distance', tblEMI: 'EMI immunity', tblTaxa: 'Typical data rate', tblMob: 'Mobility',
+          quizCabosTitulo: '🧠 Test your knowledge — Cables', quizTopoTitulo: '🧠 Test your knowledge — Topologies', quizProtoTitulo: '🧠 Test your knowledge — Protocols',
+          footerText: 'Visual Guide to Industrial Networks • Educational technical content • Open-source project',
+          darkLabel: 'Dark mode', darkLabelLight: 'Light mode',
+          btnEstrela: 'Star Layout', btnBarramento: 'Bus Layout',
+          vozDefault: 'Default voice',
+          proto1Desc: 'Industrial Ethernet • Real-time', proto1Cta: 'Click for details →',
+          proto2Desc: 'CIP over TCP/IP • Widely adopted', proto2Cta: 'Click for details →',
+          proto3Desc: 'Simple • Legacy • Open', proto3Cta: 'Click for details →',
+          correto: '✅ Correct!', incorreto: '❌ Incorrect.',
+          glossaryTitle: '📖 Technical Glossary'
+        }
+      };
+
+      const glossaryTerms = [
+        { term: 'EMI', def: { 'pt-BR': 'Interferência Eletromagnética – ruídos que afetam sinais elétricos.', 'en': 'Electromagnetic Interference – noise that affects electrical signals.' } },
+        { term: 'PoE', def: { 'pt-BR': 'Power over Ethernet – alimentação elétrica via cabo de rede.', 'en': 'Power over Ethernet – power supply via network cable.' } },
+        { term: 'Full‑duplex', def: { 'pt-BR': 'Comunicação simultânea nos dois sentidos.', 'en': 'Simultaneous two-way communication.' } },
+        { term: 'CIP', def: { 'pt-BR': 'Common Industrial Protocol – protocolo de comunicação industrial.', 'en': 'Common Industrial Protocol – industrial communication protocol.' } },
+        { term: 'ODVA', def: { 'pt-BR': 'Open DeviceNet Vendor Association – organização que mantém padrões como EtherNet/IP.', 'en': 'Open DeviceNet Vendor Association – organization that maintains standards like EtherNet/IP.' } },
+        { term: 'AGV', def: { 'pt-BR': 'Automated Guided Vehicle – veículo guiado automaticamente.', 'en': 'Automated Guided Vehicle.' } },
+        { term: 'RT/IRT', def: { 'pt-BR': 'Real-Time / Isochronous Real-Time – modos de comunicação determinística do PROFINET.', 'en': 'Real-Time / Isochronous Real-Time – deterministic communication modes of PROFINET.' } },
+        { term: 'Terminador', def: { 'pt-BR': 'Resistor nas extremidades de um barramento para casar impedância e evitar reflexões.', 'en': 'Resistor at bus ends to match impedance and prevent reflections.' } }
+      ];
+
+      let currentLang = 'pt-BR';
+      let currentCabo = null, currentTopo = null, currentProto = null;
+
+      const glossaryBtn = document.getElementById('glossaryBtn');
+      const glossaryModal = document.getElementById('glossaryModal');
+      const closeGlossary = document.getElementById('closeGlossary');
+      const glossaryContent = document.getElementById('glossaryContent');
+      const glossaryTitle = document.getElementById('glossaryTitle');
+
+      function renderGlossary() {
+        glossaryContent.innerHTML = glossaryTerms.map(t => `
+          <div class="border-b border-sand dark:border-dark-border pb-2">
+            <strong class="text-brown-dark dark:text-dark-accent">${t.term}</strong>
+            <p class="text-brown-dark/80 dark:text-dark-text/80">${t.def[currentLang] || t.def['pt-BR']}</p>
+          </div>
+        `).join('');
+        glossaryTitle.textContent = i18n[currentLang].glossaryTitle;
+      }
+
+      glossaryBtn.addEventListener('click', () => { renderGlossary(); glossaryModal.classList.remove('hidden'); });
+      closeGlossary.addEventListener('click', () => glossaryModal.classList.add('hidden'));
+      glossaryModal.addEventListener('click', (e) => { if (e.target === glossaryModal) glossaryModal.classList.add('hidden'); });
+
+      // ========== EASTER EGG: MODO MATRIX + CHUVA DE LETRAS ==========
+      const matrixCanvas = document.getElementById('matrixCanvas');
+      const ctx = matrixCanvas.getContext('2d');
+      let matrixInterval = null;
+      let matrixActive = false;
+
+      const katakana = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン';
+      const latin = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      const nums = '0123456789';
+      const alphabet = katakana + latin + nums;
+      const fontSize = 16;
+      let columns = 0;
+      let drops = [];
+
+      function initMatrixRain() {
+        matrixCanvas.width = window.innerWidth;
+        matrixCanvas.height = window.innerHeight;
+        columns = Math.floor(matrixCanvas.width / fontSize);
+        drops = [];
+        for (let i = 0; i < columns; i++) {
+          drops[i] = Math.random() * -100;
+        }
+      }
+
+      function drawMatrixRain() {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+        ctx.fillRect(0, 0, matrixCanvas.width, matrixCanvas.height);
+        ctx.fillStyle = '#0F0';
+        ctx.font = fontSize + 'px monospace';
+
+        for (let i = 0; i < drops.length; i++) {
+          const text = alphabet[Math.floor(Math.random() * alphabet.length)];
+          ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+          if (drops[i] * fontSize > matrixCanvas.height && Math.random() > 0.975) {
+            drops[i] = 0;
+          }
+          drops[i]++;
+        }
+      }
+
+      function startMatrixRain() {
+        initMatrixRain();
+        matrixCanvas.style.display = 'block';
+        matrixInterval = setInterval(drawMatrixRain, 50);
+        window.addEventListener('resize', initMatrixRain);
+      }
+
+      function stopMatrixRain() {
+        clearInterval(matrixInterval);
+        matrixCanvas.style.display = 'none';
+        window.removeEventListener('resize', initMatrixRain);
+        ctx.clearRect(0, 0, matrixCanvas.width, matrixCanvas.height);
+      }
+
+      // Detector de sequência MATRIX
+      let keyBuffer = [];
+      const secretCode = ['m','a','t','r','i','x'];
+
+      document.addEventListener('keydown', (e) => {
+        keyBuffer.push(e.key.toLowerCase());
+        if (keyBuffer.length > secretCode.length) keyBuffer.shift();
+        if (keyBuffer.join('') === secretCode.join('')) {
+          matrixActive = !matrixActive;
+          if (matrixActive) {
+            document.body.classList.add('matrix-mode');
+            startMatrixRain();
+            console.log('💻 Modo Hacker ativado!');
+          } else {
+            document.body.classList.remove('matrix-mode');
+            stopMatrixRain();
+            console.log('💻 Modo Hacker desativado.');
+          }
+          keyBuffer = [];
+        }
+      });
+
+      function applyLanguage(lang) {
+        currentLang = lang;
+        document.documentElement.lang = lang;
+        const t = i18n[lang];
+        for (const [id, text] of Object.entries(t)) {
+          const el = document.getElementById(id);
+          if (el) el.textContent = text;
+        }
+        document.getElementById('vozCaboSelect').options[0].textContent = t.vozDefault;
+        document.getElementById('vozTopoSelect').options[0].textContent = t.vozDefault;
+        document.getElementById('vozProtoSelect').options[0].textContent = t.vozDefault;
+        document.getElementById('tab1Label').textContent = t.tab1;
+        document.getElementById('tab2Label').textContent = t.tab2;
+        document.getElementById('tab3Label').textContent = t.tab3;
+        renderTabela();
+        if (currentCabo) document.getElementById('conteudoExplicacaoCabo').innerHTML = getConteudoCabo(currentCabo);
+        if (currentTopo) mostrarTopologia(currentTopo, true);
+        if (currentProto) document.getElementById('conteudoExplicacaoProtocolo').innerHTML = getConteudoProtocolo(currentProto);
+        renderQuiz(document.getElementById('quizCabosContainer'), quizCabosData);
+        renderQuiz(document.getElementById('quizTopologiasContainer'), quizTopologiasData);
+        renderQuiz(document.getElementById('quizProtocolosContainer'), quizProtocolosData);
+        updateProgress();
+        if (window.speechSynthesis && window.speechSynthesis.speaking) {
+          window.speechSynthesis.cancel();
+          if (activeButton) { activeButton.innerHTML = '🔊 Ouvir'; activeButton = null; }
+        }
+        if (!glossaryModal.classList.contains('hidden')) renderGlossary();
+      }
+
+      function getConteudoCabo(cabo) {
+        const t = i18n[currentLang];
+        const textos = {
+          'par-trancado': `<h4>🔌 ${t.cabo1Titulo}</h4><p>${currentLang==='pt-BR'?'O par trançado (cobre) é o meio mais difundido, especialmente nas variantes blindadas STP/FTP (CAT6, CAT6A ou CAT7). Suporta protocolos como PROFINET, EtherNet/IP e Modbus TCP.':'Twisted pair (copper) is the most widespread medium, especially in shielded variants STP/FTP (CAT6, CAT6A or CAT7). It supports protocols such as PROFINET, EtherNet/IP and Modbus TCP.'}</p><p><strong>${currentLang==='pt-BR'?'Por que é usado:':'Why it is used:'}</strong></p><ul><li><strong>${currentLang==='pt-BR'?'Custo-benefício:':'Cost-benefit:'}</strong> ${currentLang==='pt-BR'?'Conectores RJ45 industriais (IP67) baratos e fáceis de instalar.':'Cheap and easy to install industrial RJ45 connectors (IP67).'}</li><li><strong>${currentLang==='pt-BR'?'Distância:':'Distance:'}</strong> ${currentLang==='pt-BR'?'Até 100 m entre switch e dispositivo.':'Up to 100 m between switch and device.'}</li></ul>`,
+          'fibra-optica': `<h4>🔦 ${t.cabo2Titulo}</h4><p>${currentLang==='pt-BR'?'Fibra óptica (vidro/plástico) para backbones industriais e ambientes com extrema poluição eletromagnética.':'Fiber optics (glass/plastic) for industrial backbones and environments with extreme electromagnetic pollution.'}</p>`,
+          'wireless': `<h4>📡 ${t.cabo3Titulo}</h4><p>${currentLang==='pt-BR'?'Comunicações sem fio usando Wi‑Fi 6 e 5G privado, essenciais para dispositivos móveis.':'Wireless communications using Wi‑Fi 6 and private 5G, essential for mobile devices.'}</p>`
+        };
+        return textos[cabo] || '';
+      }
+
+      function getConteudoTopo(tipo) {
+        if (tipo === 'estrela') return `<h4>⭐ ${currentLang==='pt-BR'?'Topologia Estrela':'Star Topology'}</h4><p>${currentLang==='pt-BR'?'Todos os dispositivos conectados a um switch central.':'All devices connected to a central switch.'}</p>`;
+        else return `<h4>➖ ${currentLang==='pt-BR'?'Topologia Barramento':'Bus Topology'}</h4><p>${currentLang==='pt-BR'?'Dispositivos compartilham um único cabo tronco.':'Devices share a single backbone cable.'}</p>`;
+      }
+
+      function getConteudoProtocolo(proto) {
+        if (proto === 'profinet') return `<h4>🏭 PROFINET</h4><p>${currentLang==='pt-BR'?'Padrão Ethernet industrial com tempo real.':'Industrial Ethernet standard with real-time.'}</p>`;
+        if (proto === 'ethernet-ip') return `<h4>🌐 EtherNet/IP</h4><p>${currentLang==='pt-BR'?'CIP sobre TCP/IP, mantido pela ODVA.':'CIP over TCP/IP, maintained by ODVA.'}</p>`;
+        return `<h4>📜 Modbus TCP</h4><p>${currentLang==='pt-BR'?'Simples, aberto e sem royalties.':'Simple, open and royalty-free.'}</p>`;
+      }
+
+      function renderTabela() {
+        const t = i18n[currentLang];
+        document.getElementById('tabelaBody').innerHTML = `
+          <tr><td>${t.tblCusto}</td><td>💰 Baixo</td><td>💰💰 Médio/Alto</td><td>💰💰 Médio</td></tr>
+          <tr><td>${t.tblDist}</td><td>100 m</td><td>Até 40 km</td><td>~100 m</td></tr>
+          <tr><td>${t.tblEMI}</td><td>Média</td><td>Total</td><td>Baixa</td></tr>
+          <tr><td>${t.tblTaxa}</td><td>1 Gb/s</td><td>10 Gb/s+</td><td>9.6 Gb/s</td></tr>
+          <tr><td>${t.tblMob}</td><td>❌</td><td>❌</td><td>✅</td></tr>`;
+      }
+
+      const quizCabosData = [
+        { perguntas: { 'pt-BR': 'Qual meio é totalmente imune a EMI?', 'en': 'Which medium is totally immune to EMI?' }, opcoes: { 'pt-BR': ['Par Trançado','Fibra Óptica','Wireless','Coaxial'], 'en': ['Twisted Pair','Fiber Optics','Wireless','Coaxial'] }, correta:1, explicacoes:{ 'pt-BR':'Fibra óptica usa luz, imune a interferência.','en':'Fiber optics uses light, immune to interference.' } },
+        { perguntas: { 'pt-BR': 'Qual a distância máxima do par trançado?', 'en': 'What is the maximum distance of twisted pair?' }, opcoes: { 'pt-BR': ['10 m','50 m','100 m','500 m'], 'en': ['10 m','50 m','100 m','500 m'] }, correta:2, explicacoes:{ 'pt-BR':'100 metros entre dispositivos ativos.','en':'100 meters between active devices.' } },
+        { perguntas: { 'pt-BR': 'O que significa PoE?', 'en': 'What does PoE mean?' }, opcoes: { 'pt-BR': ['Power over Ethernet','Protocol over Ethernet','Pulse on Edge','Priority of Ethernet'], 'en': ['Power over Ethernet','Protocol over Ethernet','Pulse on Edge','Priority of Ethernet'] }, correta:0, explicacoes:{ 'pt-BR':'Power over Ethernet: alimentação pelo cabo.','en':'Power over Ethernet: power via cable.' } },
+        { perguntas: { 'pt-BR': 'Qual meio é ideal para AGVs?', 'en': 'Which medium is ideal for AGVs?' }, opcoes: { 'pt-BR': ['Par Trançado','Fibra Óptica','Wireless','RS-485'], 'en': ['Twisted Pair','Fiber Optics','Wireless','RS-485'] }, correta:2, explicacoes:{ 'pt-BR':'Wireless permite mobilidade total.','en':'Wireless allows full mobility.' } }
+      ];
+      const quizTopologiasData = [
+        { perguntas: { 'pt-BR': 'Na estrela, se um cabo rompe, o que acontece?', 'en': 'In star, if a cable breaks, what happens?' }, opcoes: { 'pt-BR': ['Toda a rede para','Apenas aquele dispositivo perde conexão','Dados corrompidos','Switch desliga'], 'en': ['Whole network stops','Only that device loses connection','Data corrupted','Switch turns off'] }, correta:1, explicacoes:{ 'pt-BR':'Falha isola apenas o dispositivo.','en':'Failure isolates only that device.' } },
+        { perguntas: { 'pt-BR': 'Exemplo de protocolo de barramento:', 'en': 'Example of bus protocol:' }, opcoes: { 'pt-BR': ['EtherNet/IP','PROFINET','PROFIBUS','TCP/IP'], 'en': ['EtherNet/IP','PROFINET','PROFIBUS','TCP/IP'] }, correta:2, explicacoes:{ 'pt-BR':'PROFIBUS, CANopen e DeviceNet usam barramento.','en':'PROFIBUS, CANopen and DeviceNet use bus.' } },
+        { perguntas: { 'pt-BR': 'Principal desvantagem do barramento:', 'en': 'Main disadvantage of bus:' }, opcoes: { 'pt-BR': ['Alto custo','Ponto único de falha','Difícil expansão','Baixa imunidade'], 'en': ['High cost','Single point of failure','Hard to expand','Low immunity'] }, correta:1, explicacoes:{ 'pt-BR':'Rompimento do tronco derruba a rede.','en':'Backbone break brings down the network.' } },
+        { perguntas: { 'pt-BR': 'O que evita reflexões no barramento?', 'en': 'What prevents reflections on the bus?' }, opcoes: { 'pt-BR': ['Amplificadores','Repetidores','Terminadores','Filtros'], 'en': ['Amplifiers','Repeaters','Terminators','Filters'] }, correta:2, explicacoes:{ 'pt-BR':'Terminadores casam a impedância.','en':'Terminators match impedance.' } }
+      ];
+      const quizProtocolosData = [
+        { perguntas: { 'pt-BR': 'Qual protocolo é mantido pela ODVA?', 'en': 'Which protocol is maintained by ODVA?' }, opcoes: { 'pt-BR': ['PROFINET','EtherNet/IP','Modbus TCP','CANopen'], 'en': ['PROFINET','EtherNet/IP','Modbus TCP','CANopen'] }, correta:1 },
+        { perguntas: { 'pt-BR': 'Protocolo simples e sem royalties:', 'en': 'Simple and royalty-free protocol:' }, opcoes: { 'pt-BR': ['PROFINET','EtherNet/IP','Modbus TCP','PROFIBUS'], 'en': ['PROFINET','EtherNet/IP','Modbus TCP','PROFIBUS'] }, correta:2 },
+        { perguntas: { 'pt-BR': 'PROFINET destaca-se em:', 'en': 'PROFINET excels at:' }, opcoes: { 'pt-BR': ['Simplicidade','Tempo real determinístico','Custo baixo','Redes sem fio'], 'en': ['Simplicity','Deterministic real-time','Low cost','Wireless networks'] }, correta:1 },
+        { perguntas: { 'pt-BR': 'Qual encapsula CIP sobre TCP/IP?', 'en': 'Which encapsulates CIP over TCP/IP?' }, opcoes: { 'pt-BR': ['PROFINET','EtherNet/IP','Modbus TCP','DeviceNet'], 'en': ['PROFINET','EtherNet/IP','Modbus TCP','DeviceNet'] }, correta:1 }
+      ];
+
+      function renderQuiz(container, quizData) {
+        container.innerHTML = '';
+        const t = i18n[currentLang];
+        quizData.forEach((q, index) => {
+          const pergunta = q.perguntas[currentLang] || q.perguntas['pt-BR'];
+          const opcoes = q.opcoes[currentLang] || q.opcoes['pt-BR'];
+          const div = document.createElement('div');
+          div.className = 'mb-4';
+          div.innerHTML = `<p class="font-semibold mb-2">${index+1}. ${pergunta}</p><div class="grid grid-cols-1 md:grid-cols-2 gap-2">${opcoes.map((op, i) => `<div class="quiz-option p-3 rounded-lg bg-sand/30 dark:bg-dark-border/30" data-q="${index}" data-o="${i}">${op}</div>`).join('')}</div><p class="text-sm mt-1 hidden feedback" data-q="${index}"></p>`;
+          container.appendChild(div);
+        });
+        container.querySelectorAll('.quiz-option').forEach(opt => {
+          opt.addEventListener('click', function() {
+            const qIdx = parseInt(this.dataset.q);
+            const sel = parseInt(this.dataset.o);
+            const qData = quizData[qIdx];
+            const fb = container.querySelector(`.feedback[data-q="${qIdx}"]`);
+            const all = container.querySelectorAll(`.quiz-option[data-q="${qIdx}"]`);
+            if (this.classList.contains('correct') || this.classList.contains('wrong')) return;
+            all.forEach(o => o.classList.remove('correct','wrong'));
+            if (sel === qData.correta) {
+              this.classList.add('correct');
+              fb.textContent = t.correto + ' ' + (qData.explicacoes?.[currentLang] || '');
+              fb.className = 'text-sm mt-1 text-green-700 dark:text-green-400 feedback';
+            } else {
+              this.classList.add('wrong');
+              all[qData.correta].classList.add('correct');
+              fb.textContent = t.incorreto + ' ' + (qData.explicacoes?.[currentLang] || '');
+              fb.className = 'text-sm mt-1 text-red-600 dark:text-red-400 feedback';
+            }
+            fb.classList.remove('hidden');
+          });
+        });
+      }
+
+      let cabosClicados = new Set(), topologiaVisualizada = false, protocolosClicados = new Set();
+      function updateProgress() {
+        let active = 'cabos';
+        if (!sectionCabos.classList.contains('hidden')) active = 'cabos';
+        else if (!sectionTopologias.classList.contains('hidden')) active = 'topologias';
+        else if (!sectionProtocolos.classList.contains('hidden')) active = 'protocolos';
+        let pct = 0;
+        const t = i18n[currentLang];
+        if (active === 'cabos') { pct = Math.min(100, (cabosClicados.size/3)*100); progressLabel.textContent = t.progressCabos.replace('X', cabosClicados.size); }
+        else if (active === 'topologias') { pct = topologiaVisualizada ? 100 : 0; progressLabel.textContent = topologiaVisualizada ? t.progressTopo : t.progressTopoEmpty; }
+        else { pct = Math.min(100, (protocolosClicados.size/3)*100); progressLabel.textContent = t.progressProto.replace('X', protocolosClicados.size); }
+        progressBar.style.width = pct+'%';
+      }
+
+      const tabCabos = document.getElementById('tabCabos'), tabTopologias = document.getElementById('tabTopologias'), tabProtocolos = document.getElementById('tabProtocolos');
+      const sectionCabos = document.getElementById('sectionCabos'), sectionTopologias = document.getElementById('sectionTopologias'), sectionProtocolos = document.getElementById('sectionProtocolos');
+      const explicacaoCabo = document.getElementById('explicacaoCabo'), detalhesTopologia = document.getElementById('detalhesTopologia'), explicacaoProtocolo = document.getElementById('explicacaoProtocolo');
+      const conteudoExplicacaoCabo = document.getElementById('conteudoExplicacaoCabo'), conteudoTopologia = document.getElementById('conteudoTopologia'), conteudoExplicacaoProtocolo = document.getElementById('conteudoExplicacaoProtocolo');
+      const svgContainer = document.getElementById('svgContainer');
+      const progressBar = document.getElementById('progressBar'), progressLabel = document.getElementById('progressLabel');
+      const btnEstrela = document.getElementById('btnEstrela'), btnBarramento = document.getElementById('btnBarramento');
+      const btnTopo = document.getElementById('btnTopo');
+      const darkToggle = document.getElementById('darkToggle'), darkIcon = document.getElementById('darkIcon'), darkLabel = document.getElementById('darkLabel');
+      const langSelect = document.getElementById('langSelect');
+
+      function ativarAba(aba) {
+        [tabCabos, tabTopologias, tabProtocolos].forEach(t => { t.classList.remove('tab-active'); t.classList.add('tab-inactive'); t.setAttribute('aria-selected','false'); });
+        sectionCabos.classList.add('hidden'); sectionTopologias.classList.add('hidden'); sectionProtocolos.classList.add('hidden');
+        detalhesTopologia.classList.add('hidden'); explicacaoCabo.classList.add('hidden'); explicacaoProtocolo.classList.add('hidden');
+        if (aba === 'cabos') { tabCabos.classList.add('tab-active'); tabCabos.setAttribute('aria-selected','true'); sectionCabos.classList.remove('hidden'); }
+        else if (aba === 'topologias') { tabTopologias.classList.add('tab-active'); tabTopologias.setAttribute('aria-selected','true'); sectionTopologias.classList.remove('hidden'); }
+        else { tabProtocolos.classList.add('tab-active'); tabProtocolos.setAttribute('aria-selected','true'); sectionProtocolos.classList.remove('hidden'); }
+        updateProgress();
+      }
+      tabCabos.addEventListener('click', ()=>ativarAba('cabos'));
+      tabTopologias.addEventListener('click', ()=>ativarAba('topologias'));
+      tabProtocolos.addEventListener('click', ()=>ativarAba('protocolos'));
+
+      document.querySelectorAll('[data-cabo]').forEach(card => {
+        card.addEventListener('click', ()=>{
+          const cabo = card.dataset.cabo; currentCabo = cabo;
+          conteudoExplicacaoCabo.innerHTML = getConteudoCabo(cabo);
+          explicacaoCabo.classList.remove('hidden'); explicacaoCabo.scrollIntoView({behavior:'smooth',block:'nearest'});
+          cabosClicados.add(cabo); document.getElementById(`check-${cabo}`)?.classList.add('visible'); updateProgress();
+        });
+      });
+      document.querySelectorAll('[data-protocolo]').forEach(card => {
+        card.addEventListener('click', ()=>{
+          const proto = card.dataset.protocolo; currentProto = proto;
+          conteudoExplicacaoProtocolo.innerHTML = getConteudoProtocolo(proto);
+          explicacaoProtocolo.classList.remove('hidden'); explicacaoProtocolo.scrollIntoView({behavior:'smooth',block:'nearest'});
+          protocolosClicados.add(proto); document.getElementById(`check-${proto}`)?.classList.add('visible'); updateProgress();
+        });
+      });
+
+      function mostrarTopologia(tipo, apenasAtualizar=false) {
+        currentTopo = tipo;
+        conteudoTopologia.innerHTML = getConteudoTopo(tipo);
+        svgContainer.innerHTML = tipo==='estrela' ? `<svg viewBox="0 0 300 200" class="w-full max-w-md h-auto"><circle cx="150" cy="100" r="25" fill="#b7c9a8" stroke="#5e4634" stroke-width="2" class="svg-node"/><text x="150" y="105" text-anchor="middle" fill="#5e4634" font-size="12" font-weight="bold">Switch</text><circle cx="50" cy="40" r="15" fill="#e8d9c8" stroke="#5e4634" stroke-width="2"/><text x="50" y="45" text-anchor="middle" fill="#5e4634" font-size="8">PLC</text><line x1="130" y1="85" x2="62" y2="48" stroke="#5e4634" stroke-width="2" class="svg-line-animated"/><circle cx="250" cy="40" r="15" fill="#e8d9c8" stroke="#5e4634" stroke-width="2"/><text x="250" y="45" text-anchor="middle" fill="#5e4634" font-size="8">IHM</text><line x1="170" y1="85" x2="238" y2="48" stroke="#5e4634" stroke-width="2" class="svg-line-animated"/><circle cx="50" cy="160" r="15" fill="#e8d9c8" stroke="#5e4634" stroke-width="2"/><text x="50" y="165" text-anchor="middle" fill="#5e4634" font-size="8">Drive</text><line x1="130" y1="115" x2="62" y2="152" stroke="#5e4634" stroke-width="2" class="svg-line-animated"/><circle cx="250" cy="160" r="15" fill="#e8d9c8" stroke="#5e4634" stroke-width="2"/><text x="250" y="165" text-anchor="middle" fill="#5e4634" font-size="8">Sensor</text><line x1="170" y1="115" x2="238" y2="152" stroke="#5e4634" stroke-width="2" class="svg-line-animated"/></svg>` : `<svg viewBox="0 0 300 120" class="w-full max-w-md h-auto"><line x1="20" y1="60" x2="280" y2="60" stroke="#5e4634" stroke-width="4" class="svg-line-animated"/><circle cx="40" cy="60" r="10" fill="#b7c9a8" stroke="#5e4634" stroke-width="2" class="svg-node"/><text x="40" y="85" text-anchor="middle" fill="#5e4634" font-size="9">PLC</text><circle cx="120" cy="60" r="10" fill="#b7c9a8" stroke="#5e4634" stroke-width="2"/><text x="120" y="85" text-anchor="middle" fill="#5e4634" font-size="9">IHM</text><circle cx="200" cy="60" r="10" fill="#b7c9a8" stroke="#5e4634" stroke-width="2"/><text x="200" y="85" text-anchor="middle" fill="#5e4634" font-size="9">Drive</text><circle cx="260" cy="60" r="10" fill="#b7c9a8" stroke="#5e4634" stroke-width="2"/><text x="260" y="85" text-anchor="middle" fill="#5e4634" font-size="9">Sensor</text><rect x="10" y="50" width="10" height="20" fill="#a67c52"/><rect x="280" y="50" width="10" height="20" fill="#a67c52"/></svg>`;
+        if (!apenasAtualizar) { detalhesTopologia.classList.remove('hidden'); detalhesTopologia.scrollIntoView({behavior:'smooth',block:'nearest'}); topologiaVisualizada = true; }
+        updateProgress();
+      }
+      btnEstrela.addEventListener('click', ()=>mostrarTopologia('estrela'));
+      btnBarramento.addEventListener('click', ()=>mostrarTopologia('barramento'));
+
+      // TTS
+      const synth = window.speechSynthesis; let activeButton = null;
+      function carregarVozes() {
+        const vozes = synth.getVoices().filter(v => v.lang.startsWith('pt'));
+        ['vozCaboSelect','vozTopoSelect','vozProtoSelect'].forEach(id => {
+          const sel = document.getElementById(id); if (!sel) return;
+          const val = sel.value;
+          sel.innerHTML = `<option value="">${i18n[currentLang].vozDefault}</option>`;
+          vozes.forEach(v => { const opt = document.createElement('option'); opt.value = v.name; opt.textContent = v.name; sel.appendChild(opt); });
+          sel.value = val;
+        });
+      }
+      if (synth.getVoices().length) carregarVozes();
+      synth.onvoiceschanged = carregarVozes;
+      function extrairTexto(el) { const c = el.cloneNode(true); c.querySelectorAll('button, select, svg, [data-tooltip]').forEach(e=>e.remove()); let t = c.innerText||''; t = t.replace(/[\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{1F1E0}-\u{1F1FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{FE00}-\u{FE0F}\u{200D}\u{20E3}⚡🔌🔦📡🧠🏭🌐📜💰✅⚠️❌➖⭐•→]/gu, ''); return t.replace(/\s+/g,' ').trim(); }
+      function toggleSpeech(btn, contentEl, selectEl) {
+        if (synth.speaking && activeButton === btn) { synth.cancel(); btn.innerHTML='🔊 Ouvir'; activeButton=null; return; }
+        synth.cancel(); const texto = extrairTexto(contentEl); if (!texto) return;
+        const u = new SpeechSynthesisUtterance(texto); u.lang = currentLang; u.rate=0.95;
+        if (selectEl?.value) { const v = synth.getVoices().find(v=>v.name===selectEl.value); if (v) u.voice=v; }
+        u.onend = ()=>{ btn.innerHTML='🔊 Ouvir'; activeButton=null; };
+        u.onerror = ()=>{ btn.innerHTML='🔊 Ouvir'; activeButton=null; };
+        activeButton=btn; btn.innerHTML='⏹️ Parar'; synth.speak(u);
+      }
+      document.getElementById('ouvirCaboBtn').addEventListener('click', (e)=>{ e.stopPropagation(); toggleSpeech(e.currentTarget, conteudoExplicacaoCabo, document.getElementById('vozCaboSelect')); });
+      document.getElementById('ouvirTopoBtn').addEventListener('click', (e)=>{ e.stopPropagation(); toggleSpeech(e.currentTarget, conteudoTopologia, document.getElementById('vozTopoSelect')); });
+      document.getElementById('ouvirProtoBtn').addEventListener('click', (e)=>{ e.stopPropagation(); toggleSpeech(e.currentTarget, conteudoExplicacaoProtocolo, document.getElementById('vozProtoSelect')); });
+
+      langSelect.addEventListener('change', (e)=> applyLanguage(e.target.value));
+
+      function setDarkMode(enable) {
+        if (enable) { document.documentElement.classList.add('dark'); darkIcon.textContent='☀️'; darkLabel.textContent=i18n[currentLang].darkLabelLight; localStorage.setItem('theme','dark'); }
+        else { document.documentElement.classList.remove('dark'); darkIcon.textContent='🌙'; darkLabel.textContent=i18n[currentLang].darkLabel; localStorage.setItem('theme','light'); }
+      }
+      darkToggle.addEventListener('click', ()=> setDarkMode(!document.documentElement.classList.contains('dark')));
+      const savedTheme = localStorage.getItem('theme');
+      if (savedTheme==='dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme:dark)').matches)) setDarkMode(true); else setDarkMode(false);
+
+      window.addEventListener('scroll', ()=>{ btnTopo.classList.toggle('opacity-0', window.scrollY<=400); btnTopo.classList.toggle('pointer-events-none', window.scrollY<=400); });
+      btnTopo.addEventListener('click', ()=> window.scrollTo({top:0,behavior:'smooth'}));
+
+      renderTabela();
+      renderQuiz(document.getElementById('quizCabosContainer'), quizCabosData);
+      renderQuiz(document.getElementById('quizTopologiasContainer'), quizTopologiasData);
+      renderQuiz(document.getElementById('quizProtocolosContainer'), quizProtocolosData);
+      updateProgress();
+      applyLanguage('pt-BR');
+    })();
+  </script>
+</body>
+</html>
